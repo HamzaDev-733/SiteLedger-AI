@@ -923,11 +923,32 @@ def create_app(overrides=None):
             return jsonify(audit=out,report={'review_required':any(f['status']=='needs_review' for f in out['findings']),'finding_count':len(out['findings']),'limitations':'Evidence-led draft; not engineering certification, legal advice, payment authorization or fraud proof.'})
     return app
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description='SiteLedger backend')
-    parser.add_argument('--host',default='127.0.0.1');parser.add_argument('--port',type=int,default=5000)
-    parser.add_argument('--train-models',action='store_true');args=parser.parse_args()
-    logging.basicConfig(level=logging.INFO,format='%(asctime)s %(levelname)s %(message)s')
-    app=create_app()
-    if args.train_models:print(json.dumps(app.extensions['siteledger_models'].train(),indent=2))
-    else:app.run(host=args.host,port=args.port,debug=False,threaded=True)
+
+# Create a module-level Flask instance for Vercel
+app = create_app()
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='SiteLedger backend')
+    parser.add_argument('--host', default='127.0.0.1')
+    parser.add_argument('--port', type=int, default=5000)
+    parser.add_argument('--train-models', action='store_true')
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s %(levelname)s %(message)s'
+    )
+
+    if args.train_models:
+        print(json.dumps(
+            app.extensions['siteledger_models'].train(),
+            indent=2
+        ))
+    else:
+        app.run(
+            host=args.host,
+            port=args.port,
+            debug=False,
+            threaded=True
+        )
+
